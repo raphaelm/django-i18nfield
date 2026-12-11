@@ -46,12 +46,10 @@ class I18nFieldMixin:
     def get_prep_lookup(self, lookup_type, value):  # NOQA
         raise TypeError('Lookups on i18n strings are currently not supported.')
 
-    if django.VERSION < (2,):
-        def from_db_value(self, value, expression, connection, context):
-            return LazyI18nString(value)
-    else:
-        def from_db_value(self, value, expression, connection):
-            return LazyI18nString(value)
+    def from_db_value(self, value, expression, connection):
+        if value is None:
+            return None
+        return LazyI18nString(value)
 
     def value_to_string(self, obj):
         value = self.value_from_object(obj)
