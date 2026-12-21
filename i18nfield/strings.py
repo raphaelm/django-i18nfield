@@ -5,7 +5,8 @@ from django.conf import settings
 from django.db.migrations.serializer import BaseSerializer
 from django.db.migrations.writer import MigrationWriter
 from django.utils import translation
-from django.utils.translation import gettext, override
+from django.utils.functional import Promise
+from django.utils.translation import gettext, gettext_lazy, override
 
 
 class LazyI18nString:
@@ -135,14 +136,19 @@ class LazyI18nString:
 
     @classmethod
     def from_gettext_evaluated(cls, src_text) -> 'LazyI18nString':
-        data = {}
+        if not isinstance(src_text, Promise):
+            src_text = gettext_lazy(src_text)
+
+        with override("en"):
+            default_text = str(src_text)
+            data = {"en": default_text}
+
         for l, _ in settings.LANGUAGES:
             with override(l):
-                translated_text = gettext(src_text)
-            if translated_text and translated_text != src_text:
+                translated_text = str(src_text)
+            if translated_text and translated_text != default_text:
                 data[l] = translated_text
-        if "en" not in data or not data:
-            data["en"] = src_text
+
         result = LazyI18nString(data)
         return result
 
