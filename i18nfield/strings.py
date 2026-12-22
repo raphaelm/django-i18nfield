@@ -23,6 +23,8 @@ class LazyI18nString:
             If this is anything else, it will be cast to a string and used for all languages.
         """
         self.data = data
+        if self.data is None:
+            raise TypeError("Should not call LazyI18nString(None), use None directly")
         if isinstance(self.data, str) and self.data is not None:
             try:
                 j = json.loads(self.data)

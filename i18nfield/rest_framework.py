@@ -52,13 +52,22 @@ class I18nField(Field):
 
     def to_internal_value(self, data):
         if isinstance(data, str):
+            if not self.allow_blank and not data:
+                raise ValidationError('This field may not be blank.')
             return LazyI18nString(data)
         elif isinstance(data, dict):
             if any([not isinstance(v, str) for v in data.values()]):
                 raise ValidationError('All entries must be strings.')
             if any([k not in dict(settings.LANGUAGES) for k in data.keys()]):
                 raise ValidationError('Invalid languages included.')
+            d = LazyI18nString(data)
+            if not self.allow_blank and not d:
+                raise ValidationError('This field may not be blank.')
             return LazyI18nString(data)
+        elif data is None:
+            if not self.allow_null:
+                raise ValidationError('This field may not be null.')
+            return None
         else:
             raise ValidationError('Invalid data type.')
 

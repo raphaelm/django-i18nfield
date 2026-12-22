@@ -1,3 +1,4 @@
+import pytest
 from django.utils import translation
 from django.utils.translation import gettext_noop
 
@@ -89,9 +90,8 @@ def test_legacy_string():
 
 
 def test_none():
-    s = LazyI18nString(None)
-    assert str(s) == ""
-    assert not bool(s)
+    with pytest.raises(TypeError):
+        LazyI18nString(None)
     s = LazyI18nString("")
     assert str(s) == ""
     assert not bool(s)
