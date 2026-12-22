@@ -29,6 +29,8 @@ class Migration(migrations.Migration):
                 ('id', models.AutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
                 ('title', i18nfield.fields.I18nCharField(max_length=190, verbose_name='Book title')),
                 ('abstract', i18nfield.fields.I18nTextField(verbose_name='Abstract')),
+                ('optional_text', i18nfield.fields.I18nTextField(verbose_name='Optional text', blank=True)),
+                ('optional_text_nullable', i18nfield.fields.I18nTextField(verbose_name='Nullable text', null=True, blank=True)),
                 ('author', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='testapp.Author',
                                              verbose_name='Author')),
             ],
