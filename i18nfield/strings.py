@@ -128,6 +128,18 @@ class LazyI18nString:
         def __repr__(self):  # NOQA
             return '<LazyGettextProxy: %s>' % repr(self.lazygettext)
 
+        def __eq__(self, other):
+            if isinstance(other, LazyI18nString.LazyGettextProxy):
+                return str(self.lazygettext) == str(other.lazygettext)
+
+            if isinstance(other, str):
+                return str(self) == other
+
+            if isinstance(other, dict):
+                return LazyI18nString.from_gettext_evaluated(self.lazygettext).data == other
+
+            return NotImplemented
+
     @classmethod
     def from_gettext(cls, lazygettext) -> 'LazyI18nString':
         result = LazyI18nString({})
